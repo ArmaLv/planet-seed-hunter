@@ -1,0 +1,26 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Build single-file app
+        run: |
+          mkdir -p dist
+          python -m zipapp src -p '/usr/bin/env python3' -o dist/planet-seed-hunter.pyz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: planet-seed-hunter
+          path: dist/planet-seed-hunter.pyz
